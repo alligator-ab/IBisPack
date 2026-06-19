@@ -1,6 +1,6 @@
 # IBisPack
 
-**IBisPack** is a collection of AFL scripts and tools designed to use **IBis** (BrokerIBis.exe) with [AmiBroker](https://www.amibroker.com/). IBis is a relay between TWS (Interactive Brokers desktop trading software) and users' trading software. IBis provides an easy way to access [Interactive Brokers TWS API](https://www.interactivebrokers.com/campus/ibkr-api-page/twsapi-doc/#api-introduction) through a **COM** API. It's intended to replace [IBController](https://gitlab.com/amibroker/ibcontroller) and extend its API to use all of TWS API (up to v1030 included).
+**IBisPack** is a collection of AFL scripts and tools designed to use **IBis** (BrokerIBis.exe) with [AmiBroker](https://www.amibroker.com/). IBis is a relay between TWS (Interactive Brokers desktop trading software) and users' trading software. IBis provides an easy way to access [Interactive Brokers TWS API](https://www.interactivebrokers.com/campus/ibkr-api-page/twsapi-doc/#api-introduction) through a **COM** API. It's intended to replace [IBController](https://gitlab.com/amibroker/ibcontroller) and extend its API to use all of TWS API (up to v1030 included). 
 
 ---
 
@@ -12,6 +12,7 @@
 - Tests and samples to illustrate IBis usage
 - Custom version of TWSSocketClient.dll to handle edge cases of (wrong) prices rounding for instruments requiring 8+ decimals
 - Compatible with AmiBroker 6.3+ (6.93+ recommended)
+- x64 version
 
 ---
 
@@ -33,19 +34,21 @@
 - Basic knowledge of AFL scripting
 - Interactive Brokers account
 - TWS installed
+- Windows 10+ (64 bits aka x64) OS
 
 ---
 
 ## 📚 Getting Started
 
-1. Clone the repository:
+1.Clone the repository:
+
 ```bash
    git clone https://github.com/your-username/IBisPack.git
 ```
 
-2. Read "INSTALL CONFIG USAGE"
+2.Read "INSTALL CONFIG USAGE"
 
-3. Experiment with sample scripts and understand code
+3.Experiment with sample scripts and understand code
 
 ---
 
