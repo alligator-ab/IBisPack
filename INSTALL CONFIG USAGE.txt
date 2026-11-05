@@ -74,7 +74,7 @@ All available functions/procedures are listed in API.txt
 Read carefully provided scripts for recommended use.
 
 ALTERNATIVE: Create a script .afl (or import existing IBis.afl) to initialize ibis and a define necessary functions hiding calls to TWS API.
-See IBis.afl for an example.
+See IBis.afl for an example. This is the recommended approach.
 
 NOTES:
 =====
