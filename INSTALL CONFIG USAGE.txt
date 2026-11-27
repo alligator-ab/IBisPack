@@ -1,4 +1,4 @@
-IBis v0.9.9
+IBis v0.9.11
 
 LICENSE
 =======
@@ -70,11 +70,13 @@ To avoid confusion with BrokerIB, it's recommended to always use the following i
 		_TRACE("Unable to Connect to IBis");
 	}
 
+or use an AFL interface as provided by IBis.afl to hide calls to IBis.
+
 All available functions/procedures are listed in API.txt
 Read carefully provided scripts for recommended use.
 
-ALTERNATIVE: Create a script .afl (or import existing IBis.afl) to initialize ibis and a define necessary functions hiding calls to TWS API.
-See IBis.afl for an example. This is the recommended approach.
+ALTERNATIVE: Create your personalized .afl (or import existing IBis.afl) to initialize ibis and a define necessary functions hiding calls to TWS API.
+See IBis.afl for an example. This is the RECOMMENDED approach.
 
 NOTES:
 =====
@@ -91,5 +93,8 @@ NOTES:
 
 6. IBis can be used with or without Amibroker. Any program able to communicate with COM servers could be used. In particular you can use it with PowerShell scripts or python.
 
-7. IBis is 32bits because it uses COM technology. Provided libraries are 32 bits too.
+7. BrokerIBis.exe is 32bits because it uses COM technology. Provided libraries are 32 bits too.
 
+8. There is an experimental 64 bits static version of BrokerIBis.exe linked with 64 bits versions of Intel Decimal and TWSSocketClient libraries. See x64Static folder.
+
+9. There is no guarantee that IBis will work with future versions of TWS API. It may require some modifications to keep it working due to minimal TWS API version supported by IBKR servers. Please report any problem you encounter.
