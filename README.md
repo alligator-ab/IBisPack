@@ -28,6 +28,7 @@ It's intended to replace [IBController](https://gitlab.com/amibroker/ibcontrolle
 - `BrokerIBis.reg` — .reg file to register BrokerIBis.exe as a COM server
 - `INSTALL CONFIG USAGE` — you guess
 - `TwsSocketClient.dll` — custom version of TWS Client library to handle edge cases (not mandatory)
+- `x64Static/BrokerIBis.exe` — experimental 64 bits static version of BrokerIBis.exe
 
 ---
 
