@@ -4,18 +4,20 @@
 IBis is a relay between TWS (Interactive Brokers desktop trading software) and users' trading software. 
 IBis provides an easy way to access [Interactive Brokers TWS API](https://www.interactivebrokers.com/campus/ibkr-api-page/twsapi-doc/#api-introduction) through a **COM** API. 
 It's intended to replace [IBController](https://gitlab.com/amibroker/ibcontroller) and extend its API to use all of TWS API (up to v1030 included).
+IBis also provides alternative ways to access TWS API, such as a named-pipe server, a TCP server, and an experimental MCP server.
 
 ---
 
 ## 🚀 Features
 
-- IBis COM server to access TWS API from any COM client
+- COM server to access TWS API from any COM client
 - extended ticker syntax to simplify instrument specification
 - AFL wrapper library (IBis.afl) for easy access to IBis COM API
 - Tests and samples to illustrate IBis usage
 - Custom version of TWSSocketClient.dll to handle edge cases of (wrong) prices rounding for instruments requiring 8+ decimals
 - Compatible with AmiBroker 6.3+ (6.93+ recommended)
-- x64 version
+- x64 static version (linked with static runtime libraries) of BrokerIBis.exe to avoid dependency issues
+- experimental MCP server
 
 ---
 

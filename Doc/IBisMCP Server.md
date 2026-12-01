@@ -258,15 +258,12 @@ Order operations can transmit transactions to Interactive Brokers. Restrict acce
 
 ## Errors
 
-Protocol errors use standard JSON-RPC codes: `-32700` (parse error), `-32600` (invalid request), `-32601` (method not found), `-32602` (invalid parameters), and `-32603` (internal error). HTTP authentication uses `-32001`; session errors use `-32000`. An error from a tool invoked through `tools/call` is returned inside the result with `isError: true`.
+Protocol errors use standard JSON-RPC codes: 
 
-## Building the proxy
+`-32700` (parse error), 
+`-32600` (invalid request), 
+`-32601` (method not found), 
+`-32602` (invalid parameters), 
+`-32603` (internal error). 
 
-From the repository root, with CMake and Visual Studio 2022 installed:
-
-```powershell
-cmake -S BrokerIBisMcpProxy -B BrokerIBisMcpProxy/build -G "Visual Studio 17 2022" -A Win32
-cmake --build BrokerIBisMcpProxy/build --config Release
-```
-
-The executable is generated at `BrokerIBisMcpProxy/build/Release/BrokerIBisMcpProxy.exe`.
+HTTP authentication uses `-32001`; session errors use `-32000`. An error from a tool invoked through `tools/call` is returned inside the result with `isError: true`.

@@ -1,6 +1,66 @@
 RELEASE NOTES
 =============
 
+0.9.11:
+____
+Fixed (re)connection issues. Fixed GUI and tab/list issues. Many minor improvements. Removed Decimal emulation.
+WhatIf order rejections are returned by WhatIf instead of being reported as errors for real orders.
+
+0.9.10:
+----
+Added MCP server with 2 transports: HTTP and WebSocket. See [IBisMCP Server.md](IBis%20MCP%20Server/IBisMCP%20Server.md) for configuration and usage details.
+	4 options added in BrokerIBis.cfg:
+	- HTTPServer: set to 1 for HTTP server, 0 if you don't use it
+	- WebSocketServer: set to 1 for WebSocket server, 0 if you don't use it
+	- HTTPPort: port for HTTP server (default 8086)
+	- WebSocketPort: port for WebSocket server (default 8088)
+
+Added stdio and named pipe transports using a proxy (see [IBisMCP Server.md](IBis%20MCP%20Server/IBisMCP%20Server.md); build the proxy from `BrokerIBisMcpProxy`).
+
+0.9.9:
+-----
+Upgraded to TWS API 1030 (Stable)
+
+Added contract field "lastTradeDate", can be used to specify or request the last trade date of a contract. Requires YYYYMMDD format.
+
+Added Ticker Extended Syntax: SYMBOL EXPIRY MULTIPLIER*-EXCHANGE-SECTYPE-CURRENCY
+	eg "ES 202506 50*-CME-FUT"  or  "ES 202506 *-CME-FUT"  
+	eg "ES 202506 5*-CME-FUT"   (multiplier=5)
+	eg "GBL 202509 *-EUREX-FUT-EUR" is equivalent to "FGBL 20250908 M-EUREX-FUT-EUR" but using SYMBOL instead of LOCALSYMBOL
+	eg "CL 202508 1*-NYMEX-FUT" is equivalent to "MCL 202508-NYMEX-FUT"
+
+	EXPIRY may be the last trade date or the contract month (YYYYMMDD or YYYYMM)
+
+Added Combo/BAG Ticker Syntax:
+	SYMBOL QTY1 CONID1 EXCHANGE1 & QTY2 CONID2 EXCHANGE2 & ... & QTYn CONIDn EXCHANGEn-EXCHANGE-BAG-CURRENCY where EXCHANGEs are the exchanges of the legs (not always necessary)
+
+	eg "ES 1 123456 & -1 654321 GLOBEX-IBIS-BAG-USD" (1st leg is ES, 2nd leg is a contract with conId=654321)
+	eg "IBKR,MCD 1 43645865 & -1 9408-SMART-BAG"	is a stock spread with 1 IBKR stock and 1 MCD stock sold
+	eg "COIL.WTI 1 183405603 IPE & -1 25401109 IPE-IPE-BAG-USD" is an inter-commodity future spread with 1 COIL.WTI contract and 1 ICE Brent contract (conId=25401109) sold"
+	eg "WTI 1 55928698 IPE & -1 55850663 IPE-SMART-BAG-USD" is a SMART routed future spread with 1 WTI contract and 1 ICE Brent contract (conId=55850663) sold"
+
+	See Combos contracts in TWS API documentation for more details (especially to specify symbols !)
+
+Added support for Event Contracts: it's possible to specify them as the underlying of a contract, or as the trading class eg
+	"CL 202506 80 YES-NYMEX-FOP"	
+	"ECCL 202506 C 80-NYMEX-FOP"	
+	"GCE_1225_40500_YES-FORECASTX-OPT"
+	"GCE 20251231 C 40500-FORECASTX-OPT"
+
+A new special syntax has been introduced, distinguished by a YES or NO at the end of first field, to specify the event contract type:
+	"SYMBOL EXPIRY STRIKE YES-EXCHANGE-FOP|OPT" or "SYMBOL EXPIRY STRIKE NO-EXCHANGE-FOP|OPT"
+	eg "CL 202506 80 YES-NYMEX-FOP" is an Event Contract with strike 80 and expiry June 2025
+	eg "ECCL 202506 C 80-NYMEX-FOP" is an Event Contract with strike 80 and expiry June 2025
+	eg "GCE_1225_40500_YES-FORECASTX-OPT" is an Event Contract with strike 40500 and expiry December, 2025
+
+	It's possible to use EC as secType instead of FOP or OPT, but only for Event Contract string notation, not in Json notation.
+
+0.9.8:
+-----
+Modified detection of bonds & notes names to fix prices correctly even without TickSize field.
+In placing orders, use the field TickSize (eg TickSize:0.25) to correctly align floats to prices.
+
+
 0.9.7:
 -----
 Added PlaceBatchOrders(BSTR pszBatchOrders, long opt, [optional] VARIANT delay);

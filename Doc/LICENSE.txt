@@ -27,7 +27,7 @@ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOURCE CODE.
 IBis/BrokerIBis.exe (Modified, Additional Code) License
 ===================================
 
-Copyright 2020-2023 @alligator. All rights reserved.
+Copyright 2020-2027 @alligator. All rights reserved.
 
 IBis source codes are licensed under 
 Creative Commons Attribution-ShareAlike 3.0 Unported  (CC BY-SA 3.0) License
