@@ -203,6 +203,8 @@ BrokerIBis reports protocol version `2024-11-05` and the `tools` capability. Exa
 
 Use the canonical names returned by `tools/list`. Tool names are normalized to lowercase with spaces and underscores removed; for example, `is_connected` becomes `isconnected`. Parameter names are normalized the same way. Supply parameters in the `arguments` object. The tools and schemas returned by `tools/list` are authoritative for the running version.
 
+For `placeorder`, `tools/list` describes these required properties: `ticker`, `action`, `type`, and `quantity`. Optional properties are `orderid`, `ordertype`, `limitprice`, `stopprice`, `timeinforce`, `tif`, `transmit`, `ticksize`, `parentid`, `ocagroup`, `ocatype`, `attributes`, `faparams`, and `account`. `ordertype` and `tif` are legacy aliases for `type` and `timeinforce`. `transmit` defaults to `false`: the order is still submitted to TWS, with its IB `transmit` field set to `false`; set it to `true` to request transmission. In the JSON Schema, required properties appear in both `properties` and `required`; optional properties appear only in `properties`.
+
 Tools cover order management, accounts and positions, market and historical data, contracts and options, scanners, news, and BrokerIBis administration. Tool results are returned as MCP text content containing the JSON representation of the result or error.
 
 ## Proxy for `stdio` and named pipes
@@ -258,12 +260,386 @@ Order operations can transmit transactions to Interactive Brokers. Restrict acce
 
 ## Errors
 
-Protocol errors use standard JSON-RPC codes: 
+Protocol errors use standard JSON-RPC codes: `-32700` (parse error), `-32600` (invalid request), `-32601` (method not found), `-32602` (invalid parameters), and `-32603` (internal error). HTTP authentication uses `-32001`; session errors use `-32000`. An error from a tool invoked through `tools/call` is returned inside the result with `isError: true`.
 
-`-32700` (parse error), 
-`-32600` (invalid request), 
-`-32601` (method not found), 
-`-32602` (invalid parameters), 
-`-32603` (internal error). 
+## Building the proxy
 
-HTTP authentication uses `-32001`; session errors use `-32000`. An error from a tool invoked through `tools/call` is returned inside the result with `isError: true`.
+From the repository root, with CMake and Visual Studio 2022 installed:
+
+```powershell
+cmake -S BrokerIBisMcpProxy -B BrokerIBisMcpProxy/build -G "Visual Studio 17 2022" -A Win32
+cmake --build BrokerIBisMcpProxy/build --config Release
+```
+
+The executable is generated at `BrokerIBisMcpProxy/build/Release/BrokerIBisMcpProxy.exe`.
+
+## Available MCP tools and input schemas
+
+The tool names below are the canonical names returned by `tools/list` (lowercase, without underscores). Each tool has one line for required parameters and one for optional parameters. Types and required/optional status reflect the input schemas exposed by the MCP server. Optional defaults are shown where defined. All tools allow additional properties; unlisted properties are not part of the documented input schema.
+
+### Contracts and market data
+
+`contractdetails`
+Required: `ticker` (string), `fields` (string)
+Optional: `forcerequest` (integer, default `0`)
+
+`execdetails`
+Required: `orderid` (integer)
+Optional: none
+
+`stats`
+Required: `ticker` (string), `options` (string), `length` (number)
+Optional: none
+
+`headtimestamp`
+Required: `ticker` (string), `whattoshow` (string)
+Optional: none
+
+`historicalschedule`
+Required: `ticker` (string), `enddatetime` (string), `duration` (string)
+Optional: none
+
+`marketrule`
+Required: `ticker` (string), `exchangelist` (string)
+Optional: none
+
+`wshmetadata`
+Required: none
+Optional: none
+
+`wsheventdata`
+Required: `conid` (integer), `from` (string), `to` (string), `filter` (string), `max` (integer)
+Optional: none
+
+`historicaldata`
+Required: `ticker` (string), `enddatetime` (string), `durationstring` (string), `barsizesetting` (string), `whattoshow` (string)
+Optional: `userth` (boolean, default `true`), `formatdate` (integer, default `1`), `keepuptodate` (boolean, default `false`), `destfilename` (string, default `""`)
+
+`histogramdata`
+Required: `ticker` (string), `period` (string)
+Optional: `userth` (boolean, default `false`), `refresh` (boolean, default `false`)
+
+`scanner`
+Required: `subscription` (string), `options` (string), `filter` (string)
+Optional: `snapshot` (boolean, default `false`)
+
+### Orders
+
+`placeorder`
+Required: `ticker` (string), `action` (string), `type` (string), `quantity` (number)
+Optional: `orderid` (integer, default `0`), `ordertype` (string, default `""`), `limitprice` (number, default `0`), `stopprice` (number, default `0`), `timeinforce` (string, default `"GTC"`), `tif` (string, default `"GTC"`), `transmit` (boolean, default `false`), `ticksize` (number, default `0`), `parentid` (integer, default `0`), `ocagroup` (string, default `""`), `ocatype` (integer, default `0`), `attributes` (string, default `""`), `faparams` (string, default `""`), `account` (string, default `""`)
+
+`modifyorder`
+Required: `ticker` (string), `action` (string), `type` (string), `quantity` (number), `orderid` (integer)
+Optional: `ordertype` (string, default `""`), `limitprice` (number, default `0`), `stopprice` (number, default `0`), `timeinforce` (string, default `"GTC"`), `tif` (string, default `"GTC"`), `transmit` (boolean, default `false`), `ticksize` (number, default `0`), `parentid` (integer, default `0`), `ocagroup` (string, default `""`), `ocatype` (integer, default `0`), `attributes` (string, default `""`), `faparams` (string, default `""`), `account` (string, default `""`)
+
+`placeorderex`
+Required: `order` (string), `contract` (string)
+Optional: none
+
+`placebatchorders`
+Required: `orders` (string)
+Optional: `opt` (integer, default `0`), `delay` (integer, default `25`)
+
+`placebracketorder`
+Required: `action` (string), `size` (number), `ticker` (string), `entrytype` (string), `entryprice` (number), `stopprice` (number), `targetprice` (number)
+Optional: `delay` (integer, default `0`)
+
+`transmit`
+Required: `orderid` (integer)
+Optional: none
+
+`cancelorder`
+Required: `orderid` (integer)
+Optional: `manualordercanceltime` (string, default `""`)
+
+`cancelallpendingorders`
+Required: none
+Optional: `ticker` (string, default `""`)
+
+`closeallopenpositions`
+Required: none
+Optional: `ticker` (string, default `""`)
+
+`globalcancel`
+Required: none
+Optional: none
+
+`whatif`
+Required: `order` (string), `ticker` (string)
+Optional: `fields` (string, default `""`), `forcerecompute` (boolean, default `false`)
+
+`getlasterror`
+Required: `orderid` (integer)
+Optional: none
+
+`hedge`
+Required: `parentid` (integer), `parentaction` (string), `ticker` (string), `hedgetype` (string)
+Optional: `hedgeparam` (string, default `""`)
+
+`spread`
+Required: `ticker1` (string), `ticker2` (string)
+Optional: `ratio1` (integer, default `1`), `ratio2` (integer, default `1`), `ics` (boolean, default `false`)
+
+### Accounts, lists and order status
+
+`setaccount`
+Required: `account` (string)
+Optional: none
+
+`setinfoaccount`
+Required: `account` (string)
+Optional: `cleartab` (boolean, default `false`)
+
+`saveaccount`
+Required: `filename` (string), `accounts` (string), `fields` (string)
+Optional: none
+
+`getaccountvalue`
+Required: `name` (string)
+Optional: `curr` (string, default `""`), `acc` (string, default `""`)
+
+`getaccountsummary`
+Required: `group` (string)
+Optional: `tags` (string, default `""`)
+
+`getpendinglist`
+Required: none
+Optional: `type` (integer, default `0`), `filter` (string, default `""`)
+
+`getexeclist`
+Required: none
+Optional: `type` (integer, default `0`), `filter` (string, default `""`)
+
+`getpositionlist`
+Required: none
+Optional: none
+
+`getorderslist`
+Required: `field` (string)
+Optional: `filter` (string, default `""`)
+
+`getmetaorderslist`
+Required: none
+Optional: `type` (integer, default `0`)
+
+`getmetaordersinfo`
+Required: `orderid` (integer)
+Optional: `fields` (string, default `""`)
+
+`getpnl`
+Required: none
+Optional: `account` (string, default `""`), `ticker` (string, default `""`), `field` (string, default `"PnL"`)
+
+`getpendingorderstatus`
+Required: `orderid` (integer)
+Optional: `inclfilled` (boolean, default `false`)
+
+`getstatus`
+Required: `orderid` (integer)
+Optional: `inclfilled` (boolean, default `true`)
+
+`getorderstatus`
+Required: `orderid` (integer)
+Optional: none
+
+`getbatchorderstatus`
+Required: `orderid` (integer)
+Optional: `fields` (string, default `""`)
+
+`getcompletedorders`
+Required: `ordersidlist` (string)
+Optional: none
+
+`getpositionsize`
+Required: `ticker` (string)
+Optional: none
+
+`isorderpending`
+Required: `orderid` (integer)
+Optional: none
+
+`getexecinfo`
+Required: `orderid` (integer), `field` (string)
+Optional: none
+
+`getorderinfo`
+Required: `orderid` (integer), `filter` (string)
+Optional: none
+
+`getpositioninfo`
+Required: `ticker` (string), `field` (string)
+Optional: none
+
+### Real-time data
+
+`subscriberealtimebars`
+Required: `ticker` (string), `barsize` (integer), `what` (string)
+Optional: `rth` (boolean, default `true`)
+
+`realtimebars`
+Required: `tickerid` (integer), `ticker` (string), `numlastbars` (integer)
+Optional: none
+
+`cancelrealtimebars`
+Required: `tickerid` (integer), `ticker` (string)
+Optional: none
+
+`getrtdata`
+Required: `ticker` (string), `fields` (string), `genericticks` (string)
+Optional: none
+
+`subscribemktdata`
+Required: `ticker` (string), `fields` (string), `clientid` (integer)
+Optional: none
+
+`cancelmktdata`
+Required: `ticker` (string), `fields` (string), `clientid` (integer)
+Optional: none
+
+`getmktdata`
+Required: `ticker` (string), `fields` (string), `clientid` (integer)
+Optional: none
+
+`runtape`
+Required: `ticker` (string), `length` (number), `minsize` (number), `separator` (string), `clientid` (integer)
+Optional: none
+
+`stoptape`
+Required: `ticker` (string), `clientid` (integer)
+Optional: none
+
+`marketdepth`
+Required: `ticker` (string)
+Optional: `numrows` (integer, default `10`), `issmartdepth` (boolean, default `false`)
+
+`cancelmarketdepth`
+Required: `ticker` (string)
+Optional: none
+
+`subscribertvolume`
+Required: `ticker` (string), `clientid` (integer)
+Optional: none
+
+`getrtvolume`
+Required: `ticker` (string), `clientid` (integer)
+Optional: none
+
+`cancelrtvolume`
+Required: `ticker` (string), `clientid` (integer)
+Optional: none
+
+### Options
+
+`secdefoptparams`
+Required: `undersymbol` (string), `exchange` (string), `undersectype` (string), `underconid` (integer)
+Optional: none
+
+`exerciseoptions`
+Required: `ticker` (string), `action` (integer), `quantity` (number), `account` (string)
+Optional: `override` (boolean, default `false`)
+
+`impliedvolatility`
+Required: `ticker` (string), `optionprice` (number), `underprice` (number), `ivoptions` (string)
+Optional: none
+
+`optionprice`
+Required: `ticker` (string), `volatility` (number), `underprice` (number), `optpriceoptions` (string)
+Optional: none
+
+`optionchain`
+Required: `underlyingsymbol` (string), `exchange` (string), `underlyingsectype` (string), `conid` (integer)
+Optional: none
+
+### Utilities, messaging and news
+
+`matchingsymbols`
+Required: `ticker` (string)
+Optional: none
+
+`softdollartiers`
+Required: `name` (string)
+Optional: none
+
+`receivemessage`
+Required: `dest` (string)
+Optional: none
+
+`sendmessage`
+Required: `dest` (string), `message` (string)
+Optional: none
+
+`storedata`
+Required: `key` (string), `value` (string)
+Optional: `append` (integer, default `0`)
+
+`adddata`
+Required: `key` (string), `value` (string)
+Optional: none
+
+`fetchdata`
+Required: `key` (string)
+Optional: `remove` (boolean, default `false`)
+
+`replacefa`
+Required: `fadatatype` (string), `faxmldata` (string)
+Optional: none
+
+`requestfa`
+Required: `fadatatype` (string)
+Optional: none
+
+`clearlist`
+Required: `listno` (integer)
+Optional: none
+
+`lasterrors`
+Required: `num` (integer), `what` (string)
+Optional: none
+
+`subscribebroadtapenews`
+Required: `newsprovider` (string)
+Optional: `topic` (string, default `""`)
+
+`cancelbroadtapenews`
+Required: none
+Optional: `newsprovider` (string, default `""`)
+
+`subscribenews`
+Required: `ticker` (string), `newsprovider` (string)
+Optional: none
+
+`cancelnews`
+Required: `ticker` (string), `newsprovider` (string)
+Optional: none
+
+`newsarticle`
+Required: `articleid` (string)
+Optional: none
+
+`headlines`
+Required: `limit` (integer)
+Optional: `symbolorarticleid` (string, default `""`), `providercode` (string, default `""`)
+
+`exec`
+Required: `command` (string)
+Optional: none
+
+`calljson`
+Required: `request` (string or object)
+Optional: none
+
+`reconnect`
+Required: none
+Optional: none
+
+`isconnected`
+Required: none
+Optional: none
+
+#### Notes
+
+`placeorderex.contract` is passed to the engine as its contract/ticker selector.
+`getorderslist.field` must name one Orders-tab column.
+`modifyorder.orderid` is required as an integer; the schema does not impose a positivity constraint.
+`calljson.request` accepts either a JSON object or a JSON-encoded string.

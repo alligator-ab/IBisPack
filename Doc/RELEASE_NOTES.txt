@@ -5,6 +5,7 @@ RELEASE NOTES
 ____
 Fixed (re)connection issues. Fixed GUI and tab/list issues. Many minor improvements. Removed Decimal emulation.
 WhatIf order rejections are returned by WhatIf instead of being reported as errors for real orders.
+Fixed MCP server issues.
 
 0.9.10:
 ----
