@@ -88,10 +88,23 @@ For Origin protection, requests without an `Origin` header are allowed (for non-
 
 Example: begin the MCP session.
 
+When `MCPAuthToken` is empty, no authorization header is required:
+
 ```powershell
 curl.exe http://127.0.0.1:8086/mcp `
     -H "Content-Type: application/json" `
     -H "Accept: application/json, text/event-stream" `
+    --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' `
+    -i
+```
+
+When `MCPAuthToken` is configured, send its value as a Bearer token on every HTTP request, including this initial request:
+
+```powershell
+curl.exe http://127.0.0.1:8086/mcp `
+    -H "Content-Type: application/json" `
+    -H "Accept: application/json, text/event-stream" `
+    -H "Authorization: Bearer replace-with-a-secret" `
     --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' `
     -i
 ```
@@ -109,49 +122,49 @@ MCP-Protocol-Version: 2024-11-05
 
 ### Legacy stateless HTTP compatibility
 
-**Endpoint: `POST /mcp/legacy`.** This route preserves the earlier HTTP behavior for integrations that cannot perform MCP initialization or manage sessions. Each request is handled independently by the same JSON-RPC dispatcher as `/mcp`.
+**Endpoint: `POST /mcp/legacy?command=<method>`.** This compatibility route invokes one BrokerIBis API method per HTTP request without MCP initialization or a session. The method name is provided in the `command` query parameter; the JSON request body, when present, is the method's arguments object directly (equivalent to `arguments` in an MCP `tools/call`). The server adapts the request internally for the shared dispatcher and returns its `result` value as raw JSON, without a JSON-RPC envelope.
 
-- No `initialize` exchange is required; `tools/list`, `tools/call`, and other JSON-RPC methods can be sent directly.
-- The server does not create, return, or track an MCP session on this endpoint. Sending `initialize` here does not create a session for later requests.
+- No `initialize` exchange is required. Each request invokes exactly one API method; this endpoint does not accept MCP methods such as `initialize`, `tools/list`, or `tools/call`.
+- The request body must be a JSON object. If a method takes no arguments, the body may be omitted or sent as `{}`.
 - Do not send `Mcp-Session-Id` or `Mcp-Session-Mode`; requests containing either header are rejected.
-- Authentication is unchanged: when `MCPAuthToken` is configured, every request still needs the HTTP authorization header.
-- Requests use the same JSON content type and Accept negotiation as `/mcp`.
-- Notifications without an ID and valid JSON-RPC responses receive HTTP `202 Accepted` with an empty response body.
+- When `MCPAuthToken` is configured, send it as a Bearer token in the `Authorization` header on every request.
+- Every request must use `Accept: application/json, text/event-stream`; when a body is present, use `Content-Type: application/json`.
+- Errors return an HTTP error status and a JSON body containing an `error` message. Unknown commands return `404`; invalid arguments return `400`; internal errors return `500`.
 
-Example: list tools without initializing a session.
+Example: check connection status (no arguments).
 
 ```powershell
-curl.exe http://127.0.0.1:8086/mcp/legacy `
+curl.exe "http://127.0.0.1:8086/mcp/legacy?command=is_connected" `
     -H "Content-Type: application/json" `
     -H "Accept: application/json, text/event-stream" `
-    --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+    --data '{}'
 ```
 
 > **Trading risk:** the following examples submit live order-management requests. Verify the selected TWS/IB Gateway account and use a paper-trading account when testing. Add the HTTP authorization header if `MCPAuthToken` is configured.
 
-#### Submit a 100-share AAPL market buy (GTC)
+#### Submit an untransmitted 100-share AAPL market buy (GTC)
 
-This request asks BrokerIBis to transmit a market buy order for 100 AAPL shares with `GTC` time-in-force. The returned order ID is included in the tool result.
-
-```powershell
-curl.exe http://127.0.0.1:8086/mcp/legacy `
-    -H "Content-Type: application/json" `
-    -H "Accept: application/json, text/event-stream" `
-    --data '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"placeorder","arguments":{"ticker":"AAPL","action":"BUY","type":"MKT","quantity":100,"timeinforce":"GTC","transmit":true}}}'
-```
-
-#### Cancel an order by ID
-
-Replace `123456` with the known order ID to cancel:
+This request submits a 100-share AAPL market buy order with `GTC` time-in-force, but `transmit:false` keeps it untransmitted in TWS. The response includes the order ID, which can be used in the cancellation example below. Use a paper-trading account when testing.
 
 ```powershell
-curl.exe http://127.0.0.1:8086/mcp/legacy `
+curl.exe "http://127.0.0.1:8086/mcp/legacy?command=placeorder" `
     -H "Content-Type: application/json" `
     -H "Accept: application/json, text/event-stream" `
-    --data '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"cancelorder","arguments":{"orderid":123456}}}'
+    -H "Authorization: Bearer replace-with-a-secret" `
+    --data '{"ticker":"AAPL","action":"BUY","type":"MKT","quantity":100,"timeinforce":"GTC","transmit":false}'
 ```
 
-This endpoint is a project-specific compatibility mode, not the standard MCP HTTP lifecycle. To migrate, send `initialize` to `/mcp`, retain the returned `Mcp-Session-Id`, send `notifications/initialized`, and include the session ID on subsequent requests. Use `DELETE /mcp` to close the session when finished.
+Replace `123456` with the order ID returned by the previous request, then send it with `command=cancelorder` to cancel the order:
+
+```powershell
+curl.exe "http://127.0.0.1:8086/mcp/legacy?command=cancelorder" `
+    -H "Content-Type: application/json" `
+    -H "Accept: application/json, text/event-stream" `
+    -H "Authorization: Bearer replace-with-a-secret" `
+    --data '{"orderid":123456}'
+```
+
+To use the standard MCP HTTP lifecycle instead, send `initialize` to `/mcp`, retain the returned `Mcp-Session-Id`, send `notifications/initialized`, and include the session ID on subsequent requests. Use `DELETE /mcp` to close the session when finished.
 
 ### WebSocket
 

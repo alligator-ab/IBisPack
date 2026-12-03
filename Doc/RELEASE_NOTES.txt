@@ -1,11 +1,14 @@
 RELEASE NOTES
 =============
 
+0.9.12:
+------
+Restored legacy HTTP server (/mcp/legacy:8086) for compatibility with older clients. See [IBisMCP Server.md](IBis%20MCP%20Server/IBisMCP%20Server.md) for configuration and usage details.
+
 0.9.11:
 ____
 Fixed (re)connection issues. Fixed GUI and tab/list issues. Many minor improvements. Removed Decimal emulation.
 WhatIf order rejections are returned by WhatIf instead of being reported as errors for real orders.
-Fixed MCP server issues.
 
 0.9.10:
 ----
